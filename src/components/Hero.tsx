@@ -5,12 +5,11 @@ export default function Hero() {
 
       <div className="relative z-10 mx-auto max-w-4xl text-center">
         <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-          My First OpenCode App
+          Abdelrahman Apps
         </h1>
 
         <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-300 sm:text-xl">
-          Build something amazing with Next.js, TypeScript, and Tailwind CSS.
-          Start your journey today.
+          Building smart digital experiences with AI
         </p>
 
         <div className="mt-10 flex items-center justify-center gap-4">
@@ -18,7 +17,7 @@ export default function Hero() {
             href="#features"
             className="inline-flex items-center justify-center rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-gray-900 shadow-lg transition-all hover:bg-gray-100 hover:shadow-xl"
           >
-            Get Started
+            Explore Projects
           </a>
           <a
             href="#about"

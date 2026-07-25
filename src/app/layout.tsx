@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "My First OpenCode App",
-  description: "A modern website built with Next.js, TypeScript, and Tailwind CSS",
+  title: "Abdelrahman Apps",
+  description: "Building smart digital experiences with AI",
 };
 
 export default function RootLayout({
