@@ -1,0 +1,56 @@
+// Learn With Amola — Prisma schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model App {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String    @default("")
+  category    String    @default("عام")
+  status      AppStatus @default(DRAFT)
+  html        String    @default("")
+  css         String    @default("")
+  js          String    @default("")
+  viewCount   Int       @default(0)
+  lastUsedAt  DateTime?
+  publishedAt DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, deletedAt])
+  @@index([category])
+  @@index([createdAt])
+}

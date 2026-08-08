@@ -1,36 +1,131 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# تعلم مع أمولة — Learn With Amola
 
-## Getting Started
+منصة نشر تعليمية: أنشئ تطبيقات تعليمية صغيرة (HTML/CSS/JS) وشاركها مع طلابك من خلال روابط عامة آمنة.
 
-First, run the development server:
+## المميزات
+
+- **لوحة تحكم** للأدمن مع إحصائيات حقيقية (عدد التطبيقات، المشاهدات، آخر استخدام).
+- **إدارة تطبيقات** كاملة: إنشاء، تعديل كود، إيقاف/نشر/مسودة، حذف ناعم (soft delete).
+- **محرر كود** بـ CodeMirror 6 مع أرقام أسطر و syntax highlighting و 3 تبويبات (HTML/CSS/JS).
+- **مكتبة عامة** `/library` لعرض التطبيقات المنشورة.
+- **تشغيل آمن** للتطبيقات على `/app/[slug]` داخل iframe معزول (`sandbox`) و CSP — كود الطلاب لا يلمس الكوكيز أو التخزين أو الأصول.
+- **إعدادات المنصة** (اسم + وصف) تُخزن في DB وتظهر للمستخدمين.
+- **أناليتكس**: تتبع المشاهدات لكل تطبيق.
+- **RTL بالكامل** بالعربية + خط IBM Plex Sans Arabic.
+
+## التقنيات
+
+| | |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| UI | React 19 + Tailwind CSS v4 |
+| Database | PostgreSQL + Prisma 7 (driver adapter `@prisma/adapter-pg`) |
+| Auth | جلسات JWT (jose) في كوكيز httpOnly — حساب أدمن واحد قابل للتوسعة |
+| Validation | Zod |
+| Editor | CodeMirror 6 |
+| Fonts | IBM Plex Sans Arabic + JetBrains Mono (next/font) + Material Symbols |
+
+## التشغيل محليًا
+
+### 1. التبعيات
+
+```bash
+npm install
+```
+
+### 2. الإعدادات (قاعدة بيانات PostgreSQL)
+
+1. أنشئ قاعدة بيانات Postgres (موصى به: [Neon](https://neon.tech) المجاني — يصلح أيضًا لنشر Vercel).
+2. انسخ `.env.example` إلى `.env` وعبّئ القيم:
+
+```bash
+cp .env.example .env
+```
+
+| المتغير | الوصف |
+|---|---|
+| `DATABASE_URL` | رابط اتصال PostgreSQL |
+| `ADMIN_EMAIL` | بريد حساب الأدمن (للسيد) |
+| `ADMIN_PASSWORD` | كلمة مرور الأدمن (للسيد) |
+| `AUTH_SECRET` | سر توقيع جلسات JWT (≥ 32 حرفًا) |
+| `NEXT_PUBLIC_APP_URL` | أصل الرابط العام للتطبيقات |
+
+### 3. تهيئة قاعدة البيانات + حساب الأدمن
+
+```bash
+npm run db:setup
+```
+
+يعمل: `prisma db push` لإنشاء الجداول ثم `tsx prisma/seed.ts` لإنشاء حساب الأدمن من متغيرات `.env`.
+
+### 4. التشغيل
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ثم افتح:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `http://localhost:3000/login` — دخول الأدمن
+- `http://localhost:3000/dashboard` — لوحة التحكم
+- `http://localhost:3000/library` — المكتبة العامة
+- `http://localhost:3000/app/[slug]` — رابط التطبيق العام
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| أمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل بيئة التطوير |
+| `npm run build` | بناء إنتاجي |
+| `npm run start` | تشغيل الإنتاج |
+| `npm run lint` | فحص ESLint |
+| `npm run typecheck` | فحص TypeScript |
+| `npm run db:migrate` | إنشاء/تطبيق migrations |
+| `npm run db:push` | مزامنة schema مع DB بدون migrations |
+| `npm run db:seed` | إنشاء حساب الأدمن |
+| `npm run db:setup` | push + seed |
+| `npm run db:studio` | فتح Prisma Studio |
 
-To learn more about Next.js, take a look at the following resources:
+## النشر على Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. ارفع المشروع إلى GitHub ثم استورده في Vercel.
+2. في Vercel، أنشئ قاعدة بيانات Postgres (Neon/Turso) أو استخدم رابط Neon الحالي.
+3. أضف متغيرات البيئة في إعدادات المشروع: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`.
+4. `prisma generate` يعمل تلقائيًا عبر سكربت `postinstall`.
+5. نفّذ `npm run db:push` و `npm run db:seed` مرة واحدة (محليًا ضد نفس قاعدة البيانات، أو عبر Neon console).
+6. انشر.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> **ملاحظة**: `src/generated/prisma` مستبعد من Git ويُعاد توليده في `postinstall`.
 
-## Deploy on Vercel
+## المسارات
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| المسار | الوصول | الوصف |
+|---|---|---|
+| `/` | عام | توجيه إلى `/library` |
+| `/library` | عام | المكتبة العامة للتطبيقات المنشورة |
+| `/app/[slug]` | عام | تشغيل التطبيق داخل iframe معزول |
+| `/login` | عام | تسجيل الدخول |
+| `/dashboard` | أدمن | لوحة التحكم والإحصائيات |
+| `/apps` | أدمن | إدارة التطبيقات |
+| `/apps/new` | أدمن | إنشاء تطبيق |
+| `/apps/[id]` | أدمن | تعديل كود التطبيق |
+| `/apps/[id]/settings` | أدمن | إعدادات التطبيق (اسم/وصف/تصنيف/رابط) |
+| `/apps/[id]/analytics` | أدمن | إحصائيات التطبيق |
+| `/settings` | أدمن | إعدادات المنصة |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## الأمان
+
+- **عزل التطبيقات العامة**: `iframe sandbox="allow-scripts allow-forms allow-modals allow-popups"` بدون `allow-same-origin` → أصل معزول (opaque origin) لا يصل للكوكيز ولا التخزين ولا لوحة الأدمن.
+- **CSP** على `/app/*` يقيّد الفرامنج والحمل.
+- **جلسات** httpOnly + SameSite=lax، الكوكي غير قابل للقراءة من JS.
+- **مدخلات مُتحقق منها** بـ Zod في كل API.
+- **كلمات مرور** مُجزّأة بـ bcrypt.
+- **تسميم/هروب** كود HTML في `srcDoc` يتم حقنه كتجزئة نصية داخل sandbox.
+
+انظر [docs/security.md](docs/security.md) للتفاصيل.
+
+## التوثيق
+
+- [docs/architecture.md](docs/architecture.md) — المعمارية ونموذج البيانات
+- [docs/api.md](docs/api.md) — مرجع واجهات REST
+- [docs/security.md](docs/security.md) — نموذج الأمان والعزل
