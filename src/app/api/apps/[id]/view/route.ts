@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
 type RouteContext = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 };
 
 export async function POST(_request: Request, { params }: RouteContext) {
-  const { slug } = await params;
+  const { id: slug } = await params;
 
   const app = await db.app.findFirst({
     where: { slug, deletedAt: null, status: "PUBLISHED" },
